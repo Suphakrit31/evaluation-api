@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>เพิ่มบุคลากร</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; background: #f5f5f5; }
+    header { background: #1f3a5f; color: white; padding: 16px 24px; }
+    header h1 { margin: 0; font-size: 24px; }
+    header a { color: #cfe0f5; }
+    main { display: flex; gap: 24px; padding: 24px; }
+    .box { flex: 1; background: white; padding: 16px; border: 1px solid #ddd; }
+    label { display: block; margin-bottom: 12px; }
+    input, select { display: block; width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+    button { padding: 8px 20px; background: #1f3a5f; color: white; border: 0; margin-right: 4px; }
+    li { margin-bottom: 8px; }
+    #errorList { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <header><h1>เพิ่มบุคลากร</h1><a href="/">← กลับหน้าบุคลากร</a>
+    <p><span id="who"></span> <button onclick="logout()">ออกจากระบบ</button></p>
+  </header>
+  <main>
+    <div class="box">
+      <form id="userForm">
+        <label>ชื่อ-สกุล <input id="full_name"></label>
+        <label>อีเมล <input id="email"></label>
+        <label>รหัสผ่าน <input id="password" type="password"></label>
+        <label>บทบาท
+          <select id="role">
+            <option value="evaluatee">ผู้รับการประเมิน</option>
+            <option value="evaluator">กรรมการ</option>
+            <option value="admin">ฝ่ายบุคลากร</option>
+          </select>
+        </label>
+        <label>แผนก <select id="department_id"></select></label>
+        <label>วิทยฐานะ <select id="academic_rank_id"></select></label>
+        <button type="submit" id="saveBtn">บันทึก</button>
+        <button type="button" id="cancelBtn" onclick="cancelEdit()" style="display: none;">ยกเลิก</button>
+      </form>
+      <p id="msg"></p>
+      <ul id="errorList"></ul>
+    </div>
+    <div class="box">
+      <h2>บุคลากร</h2>
+      <ul id="userList"></ul>
+    </div>
+  </main>
+
+  <script>
+    // อ่าน token ที่หน้า login เก็บไว้ ถ้าไม่มี ให้ไปหน้า login
+    const token = localStorage.getItem('token');
+    if (!token) {
+      location.href = '/login.html';
+    }
+    // หน้านี้สำหรับ admin เท่านั้น บทบาทอื่นให้ไปหน้าข้อมูลของตัวเอง
+    if (localStorage.getItem('role') !== 'admin') {
+      location.href = '/me.html';
+    }
+    document.getElementById('who').innerHTML = localStorage.getItem('full_name');
+
+    // ออกจากระบบ: ลบ token แล้วไปหน้า login
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('full_name');
+      localStorage.removeItem('role');
+      location.href = '/login.html';
+    }
+
+    const FIELDS = ['full_name', 'email', 'password', 'role', 'department_id', 'academic_rank_id'];
+    let editId = null;
+
+    // เติมตัวเลือกใน select จาก API
+    async function fillSelect(id, url) {
+      const res = await fetch(url);
+      const json = await res.json();
+      let html = '<option value="">-- เลือก --</option>';
+      for (const item of json.data) {
+        html = html + '<option value="' + item.id + '">' + item.name + '</option>';
+      }
+      document.getElementById(id).innerHTML = html;
+    }
+
+    async function showUsers() {
+      const res = await fetch('/api/users');
+      const json = await res.json();
+      let html = '';
+      for (const u of json.data) {
+        html = html + '<li>' + u.full_name + ' แผนก ' + u.department +
+          ' <button onclick="startEdit(' + u.id + ')">แก้ไข</button>' +
+          '<button onclick="deleteUser(' + u.id + ', \'' + u.full_name + '\')">ลบ</button></li>';
+      }
+      document.getElementById('userList').innerHTML = html;
+    }
+
+    function showResult(res, json) {
+      document.getElementById('msg').innerHTML = res.status + ' ' + json.message;
+      let html = '';
+      if (res.status === 400) {
+        for (const e of json.data) {
+          html = html + '<li>' + e + '</li>';
+        }
+      }
+      document.getElementById('errorList').innerHTML = html;
+    }
+
+    async function startEdit(id) {
+      const res = await fetch('/api/users/' + id);
+      const json = await res.json();
+      editId = id;
+      for (const f of FIELDS) {
+        document.getElementById(f).value = json.data[f] || '';
+      }
+      document.getElementById('password').disabled = true;
+      document.getElementById('saveBtn').innerHTML = 'บันทึกการแก้ไข';
+      document.getElementById('cancelBtn').style.display = 'inline';
+    }
+
+    function cancelEdit() {
+      editId = null;
+      document.getElementById('userForm').reset();
+      document.getElementById('password').disabled = false;
+      document.getElementById('saveBtn').innerHTML = 'บันทึก';
+      document.getElementById('cancelBtn').style.display = 'none';
+    }
+
+    async function saveUser(event) {
+      event.preventDefault();
+      const body = {};
+      for (const f of FIELDS) {
+        body[f] = document.getElementById(f).value;
+      }
+      const res = await fetch(editId ? '/api/users/' + editId : '/api/users', {
+        method: editId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify(body)
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+      showResult(res, json);
+      if (res.status === 201 || res.status === 200) {
+        cancelEdit();
+        showUsers();
+      }
+    }
+
+    async function deleteUser(id, name) {
+      if (!confirm('ลบ ' + name + ' ใช่ไหม')) {
+        return;
+      }
+      const res = await fetch('/api/users/' + id, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const json = await res.json();
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+      showResult(res, json);
+      if (res.status === 200) {
+        showUsers();
+      }
+    }
+
+    document.getElementById('userForm').addEventListener('submit', saveUser);
+    fillSelect('department_id', '/api/departments');
+    fillSelect('academic_rank_id', '/api/academic-ranks');
+    showUsers();
+  </script>
+</body>
+</html>
