@@ -8,6 +8,7 @@ const authRouter = require('./routes/auth');
 const app = express();
 app.use(express.json());
 app.use(express.static('public'));
+app.get('/', (req, res) => res.redirect('/index.html')); // Vercel เสิร์ฟ public/ เอง แต่ไม่แปลง / เป็น index.html
 
 app.use('/api/departments', departmentRouter);
 app.use('/api/users', userRouter);

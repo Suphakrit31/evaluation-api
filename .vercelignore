@@ -1,0 +1,5 @@
+.env
+.env.*
+answers-week*.md
+thunder-week*.md
+node_modules
