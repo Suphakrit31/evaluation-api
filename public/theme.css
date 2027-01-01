@@ -1,0 +1,68 @@
+/* ธีมคริสต์มาส: โหลดหลังสุดของทุกหน้า ไม่แตะ id หรือ JavaScript */
+@import url('https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@400;600;700&display=swap');
+
+:root {
+  --pine: #123c2b; --pine-2: #1b5a40; --berry: #b3202a; --berry-2: #8f151e;
+  --gold: #f2c14e; --snow: #f6f8f4; --ink: #1c2a22;
+  --brand: var(--pine); --brand-soft: #e7f0e9;
+  /* สายไฟ: เส้นลวดกับหลอด 4 สี วนซ้ำ */
+  --lights: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26'%3E%3Cpath d='M0 3 Q20 13 40 3 T80 3 T120 3 T160 3' fill='none' stroke='%236b7d72' stroke-width='1.5'/%3E%3Cg%3E%3Cellipse cx='20' cy='15' rx='5' ry='7' fill='%23e0323e'/%3E%3Cellipse cx='60' cy='12' rx='5' ry='7' fill='%23f2c14e'/%3E%3Cellipse cx='100' cy='15' rx='5' ry='7' fill='%2337b26c'/%3E%3Cellipse cx='140' cy='12' rx='5' ry='7' fill='%234aa3df'/%3E%3C/g%3E%3C/svg%3E");
+  --flakes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='white'%3E%3Ccircle cx='18' cy='30' r='2.4' opacity='.8'/%3E%3Ccircle cx='96' cy='12' r='1.4' opacity='.6'/%3E%3Ccircle cx='170' cy='58' r='2' opacity='.7'/%3E%3Ccircle cx='52' cy='108' r='1.6' opacity='.5'/%3E%3Ccircle cx='132' cy='130' r='2.8' opacity='.75'/%3E%3Ccircle cx='206' cy='158' r='1.4' opacity='.6'/%3E%3Ccircle cx='30' cy='190' r='2' opacity='.65'/%3E%3Ccircle cx='108' cy='204' r='1.5' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body { font-family: 'Sarabun', sans-serif; background: var(--snow); color: var(--ink); }
+h1, h2, h4, .brand { font-family: 'Mali', 'Sarabun', sans-serif; text-wrap: balance; }
+::selection { background: var(--gold); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+input, select { accent-color: var(--berry); caret-color: var(--berry); }
+
+/* สายไฟบนสุดของทุกหน้า */
+body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 26px; background: var(--lights) repeat-x; pointer-events: none; z-index: 10; }
+
+/* ปุ่ม */
+button, .btn-primary { background: var(--berry); border: 0; color: #fff; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; }
+button:hover, .btn-primary:hover, .btn-primary:active { background: var(--berry-2) !important; color: #fff; }
+.btn { font-weight: 600; }
+.btn-outline-primary { color: var(--pine-2); border-color: var(--pine-2); background: transparent; }
+.btn-outline-primary:hover { background: var(--pine-2) !important; color: #fff; }
+.btn-outline-danger, .btn-outline-secondary { background: transparent; color: var(--berry); }
+.btn-outline-secondary { color: #55635b; }
+
+/* หน้าฟอร์ม (rank-form, user-form) */
+header { background: var(--flakes), linear-gradient(160deg, var(--pine), var(--pine-2)); color: #fff; padding: 34px 24px 18px !important; animation: snow 14s linear infinite; }
+header h1 { font-size: 30px !important; }
+header a { color: var(--gold) !important; }
+header button { background: var(--berry); }
+main .box { border: 0 !important; border-radius: 14px; box-shadow: 0 6px 20px rgb(18 60 43 / .1); }
+.box h2 { color: var(--pine); }
+.box input, .box select { border: 1px solid #b9cabf; border-radius: 8px; }
+#errorList { color: var(--berry); }
+li::marker { color: var(--berry); }
+
+/* หน้า login */
+body:has(#loginForm) { background: var(--flakes), linear-gradient(170deg, #0b271c, var(--pine-2)); min-height: 100vh; display: flow-root; box-sizing: border-box; animation: snow 14s linear infinite; }
+body:has(#loginForm) .box { border-radius: 16px; border-top: 8px solid var(--berry); box-shadow: 0 18px 50px rgb(0 0 0 / .35); }
+body:has(#loginForm) h1 { color: var(--pine); }
+body:has(#loginForm) input { border: 1px solid #b9cabf; border-radius: 8px; }
+body:has(#loginForm) button { padding: 10px; border-radius: 8px; background: var(--berry); }
+
+/* หน้า me และ evaluatees */
+body.plain { max-width: 640px; margin: 56px auto 24px; padding: 0 16px; }
+.plain h1 { color: var(--pine); border-bottom: 4px solid var(--gold); padding-bottom: 8px; }
+.plain button { padding: 6px 16px; }
+.plain #info { background: #fff; border-radius: 14px; padding: 8px 24px; box-shadow: 0 6px 20px rgb(18 60 43 / .1); }
+
+/* หน้า index และ departments */
+.sidebar { background: var(--flakes), linear-gradient(180deg, var(--pine), #0b271c) !important; animation: snow 14s linear infinite; padding-top: 38px !important; }
+.sidebar .nav-link { color: #d9e8de; }
+.sidebar .nav-link.active { background: var(--berry); color: #fff; }
+.sidebar .nav-link.disabled { color: #8fae9b; }
+.sidebar ~ main { padding-top: 38px !important; }
+.sidebar ~ main h4 { color: var(--pine); }
+.card { border-radius: 14px; box-shadow: 0 6px 20px rgb(18 60 43 / .1); }
+.table thead th { background: var(--brand-soft); color: var(--pine); }
+.url-bar { background: var(--pine) !important; }
+.url-bar .url { color: var(--gold) !important; }
+
+@keyframes snow { to { background-position: 0 220px, 0 0; } }
+@media (prefers-reduced-motion: reduce) { header, .sidebar, body:has(#loginForm) { animation: none !important; } }
